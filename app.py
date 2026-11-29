@@ -542,14 +542,14 @@ def create_app(test_config=None):
         revenue_day = db.execute(
             """
             SELECT COALESCE(SUM(total_amount), 0) AS value FROM bookings
-            WHERE booking_date = ? AND status = 'confirmed'
+            WHERE booking_date = ? AND status != 'cancelled'
             """,
             (today,),
         ).fetchone()["value"]
         revenue_month = db.execute(
             """
             SELECT COALESCE(SUM(total_amount), 0) AS value FROM bookings
-            WHERE substr(booking_date, 1, 7) = ? AND status = 'confirmed'
+            WHERE substr(booking_date, 1, 7) = ? AND status != 'cancelled'
             """,
             (month_prefix,),
         ).fetchone()["value"]
@@ -588,7 +588,7 @@ def create_app(test_config=None):
             SELECT booking_date, COALESCE(SUM(total_amount), 0) AS revenue,
                    COUNT(*) AS bookings
             FROM bookings
-            WHERE substr(booking_date, 1, 7) = ? AND status = 'confirmed'
+            WHERE substr(booking_date, 1, 7) = ? AND status != 'cancelled'
             GROUP BY booking_date ORDER BY booking_date
             """,
             (month_prefix,),

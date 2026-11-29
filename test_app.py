@@ -491,6 +491,8 @@ class BadmintonAccountReviewTests(unittest.TestCase):
         )
         self.client.post("/logout", data={"_csrf_token": self.csrf()})
         self.login("admin", "admin123")
+        pending_dashboard = self.client.get("/admin/dashboard")
+        self.assertIn("120,000đ".encode(), pending_dashboard.data)
         with self.app.app_context():
             booking_id = get_db().execute("SELECT id FROM bookings").fetchone()["id"]
         response = self.client.post(
