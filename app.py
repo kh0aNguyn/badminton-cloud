@@ -60,11 +60,9 @@ def parse_booking_range(court, start_time, end_time):
     try:
         start = datetime.strptime(start_time, "%H:%M")
         end = datetime.strptime(end_time, "%H:%M")
-        opening = datetime.strptime(court["opening_time"] or "06:00", "%H:%M")
-        closing = datetime.strptime(court["closing_time"] or "22:00", "%H:%M")
     except (TypeError, ValueError):
         return None
-    if not (opening <= start < end <= closing):
+    if not start < end:
         return None
     return start, end
 
@@ -420,9 +418,6 @@ def create_app(test_config=None):
         except ValueError:
             flash("Ngày đặt sân không hợp lệ.", "danger")
             return redirect(url_for("court_detail", court_id=court_id))
-        if requested_date < date.today():
-            flash("KhÃ´ng thá»ƒ Ä‘áº·t sÃ¢n cho ngÃ y Ä‘Ã£ qua.", "danger")
-            return redirect(url_for("court_detail", court_id=court_id, date=booking_date))
         if not end_time and start_time not in {slot[0] for slot in build_slots(court)}:
             flash("Khung giờ không hợp lệ.", "danger")
             return redirect(url_for("court_detail", court_id=court_id, date=booking_date))
@@ -677,7 +672,7 @@ def create_app(test_config=None):
                 except (ValueError, TypeError):
                     requested_date = None
                     valid_slots = {}
-                if requested_date is None or requested_date < date.today():
+                if requested_date is None:
                     flash("NgÃ y Ä‘áº·t sÃ¢n khÃ´ng há»£p lá»‡.", "danger")
                 elif (court_amount := calculate_interval_price(court, booking_date, start_time, end_time)) is None:
                     flash("Khung giờ đặt không hợp lệ.", "danger")

@@ -426,7 +426,11 @@ class BadmintonAccountReviewTests(unittest.TestCase):
         self.assertEqual(past.status_code, 200)
         with self.app.app_context():
             count = get_db().execute("SELECT COUNT(*) AS count FROM bookings").fetchone()["count"]
-        self.assertEqual(count, 1)
+            past_booking = get_db().execute(
+                "SELECT booking_date, start_time FROM bookings WHERE booking_date = '2000-01-01'"
+            ).fetchone()
+        self.assertEqual(count, 2)
+        self.assertEqual(past_booking["start_time"], "08:00")
 
     def test_search_and_custom_booking_interval(self):
         with self.app.app_context():
@@ -460,6 +464,24 @@ class BadmintonAccountReviewTests(unittest.TestCase):
         self.assertEqual((booking["start_time"], booking["end_time"]), ("08:15", "09:45"))
         self.assertEqual(booking["court_amount"], 180000)
 
+        unrestricted_hours = self.client.post(
+            "/courts/1/book",
+            data={
+                "_csrf_token": self.csrf(),
+                "booking_date": date.today().isoformat(),
+                "start_time": "02:15",
+                "end_time": "03:45",
+            },
+            follow_redirects=True,
+        )
+        self.assertEqual(unrestricted_hours.status_code, 200)
+        with self.app.app_context():
+            after_hours_booking = get_db().execute(
+                "SELECT booking_date, start_time, end_time FROM bookings WHERE start_time = '02:15'"
+            ).fetchone()
+        self.assertEqual(after_hours_booking["start_time"], "02:15")
+        self.assertEqual(after_hours_booking["end_time"], "03:45")
+
     def test_admin_confirm_counter_export_and_occupancy(self):
         self.register("dashboarduser")
         today = __import__("datetime").date.today().isoformat()
@@ -477,6 +499,7 @@ class BadmintonAccountReviewTests(unittest.TestCase):
             follow_redirects=True,
         )
         self.assertEqual(response.status_code, 200)
+        self.assertIn("Đã xác nhận".encode(), response.data)
         dashboard = self.client.get("/admin/dashboard")
         self.assertIn(b"6.2%", dashboard.data)
         report = self.client.get("/admin/reports/export")

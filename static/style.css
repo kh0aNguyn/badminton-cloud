@@ -89,6 +89,7 @@ a { color: #236345; }
 .status { display: inline-block; padding: 5px 9px; border-radius: 20px; font-size: .78rem; font-weight: 700; white-space: nowrap; }
 .status-pending { background: #fff2ca; color: #896700; }
 .status-confirmed { background: #dff3e5; color: #20613b; }
+.status-completed { background: #dce8f8; color: #284e7a; }
 .status-cancelled { background: #fbe3e2; color: #9d3e38; }
 .site-footer { padding: 24px 0; border-top: 1px solid #e5eae3; color: var(--muted); font-size: .88rem; }
 .site-footer strong { color: var(--forest); }

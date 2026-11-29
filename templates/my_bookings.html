@@ -14,7 +14,7 @@
             <td><strong>{{ booking['court_name'] }}</strong><br><small class="muted">{{ booking['location'] }}</small></td>
             <td>{{ booking['booking_date'] }}<br>{{ booking['start_time'] }}–{{ booking['end_time'] }}</td>
             <td>{{ "{:,}".format(booking['total_amount']) }}đ</td>
-            <td><span class="status status-{{ 'pending' if booking['status']=='pending' else 'confirmed' if booking['status']=='confirmed' else 'cancelled' }}">{{ booking['status'] }}</span></td>
+            <td><span class="status status-{{ booking['status'] }}">{{ {'pending': 'Chờ xác nhận', 'confirmed': 'Đã xác nhận', 'completed': 'Hoàn tất', 'cancelled': 'Đã hủy'}.get(booking['status'], booking['status']) }}</span></td>
             <td>{% if booking['status'] in ('pending','confirmed') %}<form method="post" action="{{ url_for('cancel_booking', booking_id=booking['id']) }}" onsubmit="return confirm('Hủy đơn đặt sân này?')"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><button class="btn btn-sm btn-outline-danger">Hủy</button></form>{% endif %}</td>
           </tr>
         {% else %}
