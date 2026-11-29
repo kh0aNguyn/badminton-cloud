@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Đăng ký{% endblock %}
+{% block content %}
+<section class="auth-section">
+  <div class="auth-card">
+    <span class="eyebrow">THAM GIA CỘNG ĐỒNG</span>
+    <h1>Tạo tài khoản</h1>
+    <p class="muted mb-4">Đăng ký để chia sẻ trải nghiệm sân cầu lông.</p>
+    <form method="post">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+      <label class="form-label" for="username">Tên đăng nhập</label>
+      <input class="form-control mb-3" id="username" name="username" minlength="3" maxlength="50" required autocomplete="username" value="{{ request.form.get('username', '') }}">
+      <label class="form-label" for="full_name">Họ và tên</label>
+      <input class="form-control mb-3" id="full_name" name="full_name" maxlength="120" required autocomplete="name" value="{{ request.form.get('full_name', '') }}">
+      <label class="form-label" for="email">Email</label>
+      <input class="form-control mb-3" id="email" name="email" type="email" maxlength="254" required autocomplete="email" value="{{ request.form.get('email', '') }}">
+      <label class="form-label" for="phone">Số điện thoại</label>
+      <input class="form-control mb-3" id="phone" name="phone" type="tel" maxlength="30" required autocomplete="tel" value="{{ request.form.get('phone', '') }}">
+      <label class="form-label" for="password">Mật khẩu <span class="muted">(ít nhất 6 ký tự)</span></label>
+      <input class="form-control mb-3" id="password" name="password" type="password" minlength="6" required autocomplete="new-password">
+      <label class="form-label" for="password_confirm">Nhập lại mật khẩu</label>
+      <input class="form-control mb-4" id="password_confirm" name="password_confirm" type="password" minlength="6" required autocomplete="new-password">
+      <button class="btn btn-dark-green w-100 btn-lg" type="submit">Đăng ký</button>
+    </form>
+    <p class="text-center mt-4 mb-0">Đã có tài khoản? <a href="{{ url_for('login') }}">Đăng nhập</a></p>
+  </div>
+</section>
+{% endblock %}

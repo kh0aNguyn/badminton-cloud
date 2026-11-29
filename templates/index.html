@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Tìm sân cầu lông{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="container hero-inner">
+    <div class="hero-copy">
+      <span class="eyebrow">CHƠI THỂ THAO · KẾT NỐI CỘNG ĐỒNG</span>
+      <h1>Sân tốt trận hay<br><span>Đặt ngay hôm nay.</span></h1>
+      <p>Khám phá các sân cầu lông, xem đánh giá thực tế và chọn địa điểm phù hợp cho trận đấu tiếp theo.</p>
+      <a class="btn btn-lime btn-lg mt-2" href="#courts">Khám phá sân <span aria-hidden="true">↓</span></a>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="court-lines"><div class="court-net"></div></div>
+      <div class="shuttle">✦</div>
+      <div class="hero-note"><strong>01</strong><span>Chọn sân<br>yêu thích</span></div>
+    </div>
+  </div>
+</section>
+<section id="courts" class="section-space">
+  <div class="container">
+    <div class="section-heading">
+      <div><span class="eyebrow">DANH SÁCH ĐỊA ĐIỂM</span><h2>Sân cầu lông nổi bật</h2></div>
+      <span class="muted">{{ courts|length }} sân</span>
+    </div>
+    <form class="panel mb-4 search-court-form" method="get" action="{{ url_for('index') }}">
+      <div class="row g-2 align-items-end">
+        <div class="col-md-9">
+          <label class="form-label" for="court-search">Tìm theo tên sân hoặc địa điểm</label>
+          <input class="form-control" id="court-search" name="q" value="{{ search }}" placeholder="Ví dụ: Quận 1, Trung Tâm">
+        </div>
+        <div class="col-md-3 d-grid"><button class="btn btn-dark-green" type="submit">Tìm sân</button></div>
+      </div>
+    </form>
+    {% if courts %}
+      <div class="row g-4">
+        {% for court in courts %}
+          <div class="col-md-6 col-xl-4">
+            <article class="court-card h-100">
+              <div class="court-visual visual-{{ loop.index0 % 3 }}">
+                <span class="court-tag">SÂN CẦU LÔNG</span>
+                <span class="court-icon" aria-hidden="true">🏸</span>
+              </div>
+              <div class="p-4">
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                  <h3 class="h5 mb-1">{{ court['name'] }}</h3>
+                  <span class="rating"><span aria-hidden="true">★</span> {{ "%.1f"|format(court['average_rating']) }} <small>({{ court['review_count'] }} đánh giá)</small></span>
+                </div>
+                <p class="muted mb-3">{{ court['location'] }}</p>
+                <div class="d-flex justify-content-between align-items-center">
+                  <span class="price">{{ "{:,}".format(court['price_per_hour']) }}đ <small>/ giờ</small></span>
+                  <a class="btn btn-dark-green btn-sm" href="{{ url_for('court_detail', court_id=court['id']) }}">Xem chi tiết</a>
+                </div>
+              </div>
+            </article>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state"><span aria-hidden="true">🏸</span><h3>Không tìm thấy sân</h3><p>Thử từ khóa tên sân hoặc địa điểm khác.</p></div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Đăng nhập{% endblock %}
+{% block content %}
+<section class="auth-section">
+  <div class="auth-card">
+    <span class="eyebrow">CHÀO MỪNG TRỞ LẠI</span>
+    <h1>Đăng nhập</h1>
+    <form method="post">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="next" value="{{ next_url }}">
+      <label class="form-label" for="username">Tên đăng nhập</label>
+      <input class="form-control mb-3" id="username" name="username" required autocomplete="username" value="{{ request.form.get('username', '') }}">
+      <label class="form-label" for="password">Mật khẩu</label>
+      <input class="form-control mb-4" id="password" name="password" type="password" required autocomplete="current-password">
+      <button class="btn btn-dark-green w-100 btn-lg" type="submit">Đăng nhập</button>
+    </form>
+    <p class="text-center mt-4 mb-0">Chưa có tài khoản? <a href="{{ url_for('register') }}">Đăng ký ngay</a></p>
+  </div>
+</section>
+{% endblock %}

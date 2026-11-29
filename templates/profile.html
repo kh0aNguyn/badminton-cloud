@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Hồ sơ cá nhân{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="container narrow">
+    <span class="eyebrow">TÀI KHOẢN CỦA BẠN</span>
+    <h1>Hồ sơ cá nhân</h1>
+    <div class="panel mt-4">
+      <h2 class="h4">Thông tin cá nhân</h2>
+      <form method="post" action="{{ url_for('profile') }}">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+        <label class="form-label" for="username">Tên đăng nhập</label>
+        <input class="form-control mb-3" id="username" value="{{ user['username'] }}" disabled>
+        <label class="form-label" for="full_name">Họ và tên</label>
+        <input class="form-control mb-3" id="full_name" name="full_name" maxlength="120" required value="{{ user['full_name'] }}">
+        <label class="form-label" for="email">Email</label>
+        <input class="form-control mb-3" id="email" name="email" type="email" maxlength="254" required value="{{ user['email'] }}">
+        <label class="form-label" for="phone">Số điện thoại</label>
+        <input class="form-control mb-3" id="phone" name="phone" type="tel" maxlength="30" required value="{{ user['phone'] }}">
+        <p class="muted">Vai trò: {{ "Quản trị viên" if user['role'] == "admin" else "Khách" }}</p>
+        <button class="btn btn-dark-green" type="submit">Lưu hồ sơ</button>
+      </form>
+    </div>
+    <div class="panel mt-4">
+      <h2 class="h4">Đổi mật khẩu</h2>
+      <form method="post" action="{{ url_for('change_password') }}">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+        <label class="form-label" for="current_password">Mật khẩu hiện tại</label>
+        <input class="form-control mb-3" id="current_password" name="current_password" type="password" required autocomplete="current-password">
+        <label class="form-label" for="new_password">Mật khẩu mới</label>
+        <input class="form-control mb-3" id="new_password" name="new_password" type="password" minlength="6" required autocomplete="new-password">
+        <label class="form-label" for="confirm_password">Nhập lại mật khẩu mới</label>
+        <input class="form-control mb-3" id="confirm_password" name="confirm_password" type="password" minlength="6" required autocomplete="new-password">
+        <button class="btn btn-outline-success" type="submit">Đổi mật khẩu</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

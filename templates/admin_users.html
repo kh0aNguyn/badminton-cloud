@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Danh sách người dùng{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="container">
+    <span class="eyebrow">KHU VỰC QUẢN TRỊ</span>
+    <h1>Danh sách người dùng</h1>
+    <div class="panel table-responsive mt-4">
+      <table class="table align-middle mb-0">
+        <thead><tr><th>Tên đăng nhập</th><th>Họ tên</th><th>Email</th><th>Số điện thoại</th><th>Vai trò</th><th>Ngày tạo</th></tr></thead>
+        <tbody>
+          {% for user in users %}
+            <tr>
+              <td><strong>{{ user['username'] }}</strong></td>
+              <td>{{ user['full_name'] }}</td>
+              <td>{{ user['email'] }}</td>
+              <td>{{ user['phone'] }}</td>
+              <td><span class="status {{ 'status-confirmed' if user['role'] == 'admin' else 'status-pending' }}">{{ "Admin" if user['role'] == 'admin' else "Khách" }}</span></td>
+              <td>{{ user['created_at'] }}</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="6" class="muted">Chưa có người dùng.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

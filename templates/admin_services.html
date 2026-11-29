@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Quản lý dịch vụ{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="container">
+    <span class="eyebrow">KHU VỰC QUẢN TRỊ</span>
+    <h1>Quản lý dịch vụ kèm</h1>
+    <div class="row g-4 mt-1">
+      <div class="col-lg-4"><div class="panel">
+        <h2 class="h4">Thêm dịch vụ</h2>
+        <form method="post">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+          <label class="form-label" for="name">Tên dịch vụ</label><input class="form-control mb-3" id="name" name="name" required>
+          <label class="form-label" for="price">Giá</label><input class="form-control mb-3" id="price" name="price" type="number" min="0" required>
+          <label class="form-label" for="unit">Đơn vị</label><input class="form-control mb-3" id="unit" name="unit" value="lần">
+          <button class="btn btn-dark-green">Thêm dịch vụ</button>
+        </form>
+      </div></div>
+      <div class="col-lg-8"><div class="panel table-responsive">
+        <table class="table align-middle mb-0"><thead><tr><th>Dịch vụ</th><th>Giá</th><th>Trạng thái</th><th></th></tr></thead><tbody>
+        {% for service in services %}
+          <tr><td><strong>{{ service['name'] }}</strong></td><td>{{ "{:,}".format(service['price']) }}đ/{{ service['unit'] }}</td><td><span class="status {{ 'status-confirmed' if service['is_active'] else 'status-cancelled' }}">{{ 'Đang bán' if service['is_active'] else 'Tạm dừng' }}</span></td><td><div class="d-flex gap-2"><form method="post" action="{{ url_for('toggle_service', service_id=service['id']) }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><button class="btn btn-sm btn-outline-warning">{{ 'Tắt' if service['is_active'] else 'Bật' }}</button></form><form method="post" action="{{ url_for('delete_service', service_id=service['id']) }}" onsubmit="return confirm('Xóa dịch vụ này?')"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><button class="btn btn-sm btn-outline-danger">Xóa</button></form></div></td></tr>
+        {% else %}<tr><td colspan="4" class="muted">Chưa có dịch vụ.</td></tr>{% endfor %}
+        </tbody></table>
+      </div></div>
+    </div>
+  </div>
+</section>
+{% endblock %}
