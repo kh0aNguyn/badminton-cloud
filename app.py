@@ -758,26 +758,41 @@ def create_app(test_config=None):
             ORDER BY b.booking_date DESC, b.start_time DESC
             """,
         ).fetchall()
-        worksheet = ET.Element("Worksheet")
-        data = ET.SubElement(worksheet, "Table")
+        # Excel 2003 SpreadsheetML keeps this export dependency-free. All
+        # elements must be in the schema namespace to be recognized by Excel.
+        namespace = "urn:schemas-microsoft-com:office:spreadsheet"
+        ET.register_namespace("ss", namespace)
+        tag = lambda name: f"{{{namespace}}}{name}"
+        workbook = ET.Element(tag("Workbook"))
+        worksheet = ET.SubElement(workbook, tag("Worksheet"), {tag("Name"): "DonDatSan"})
+        data = ET.SubElement(worksheet, tag("Table"))
         headers = ["Mã đơn", "Ngày", "Giờ bắt đầu", "Giờ kết thúc", "Sân",
                    "Khách hàng", "Trạng thái", "Nguồn", "Tổng tiền"]
+        header_row = ET.SubElement(data, tag("Row"))
         for header in headers:
-            cell = ET.SubElement(ET.SubElement(data, "Row"), "Cell")
-            ET.SubElement(cell, "Data").text = header
+            cell = ET.SubElement(header_row, tag("Cell"))
+            ET.SubElement(cell, tag("Data"), {tag("Type"): "String"}).text = header
         for row in rows:
-            xml_row = ET.SubElement(data, "Row")
+            xml_row = ET.SubElement(data, tag("Row"))
             values = [row["id"], row["booking_date"], row["start_time"], row["end_time"],
                       row["court_name"], row["customer_name"] or "", row["status"],
                       row["source"], row["total_amount"]]
             for value in values:
-                cell = ET.SubElement(xml_row, "Cell")
-                ET.SubElement(cell, "Data").text = str(value)
-        xml = '<?xml version="1.0"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet Name="Đơn đặt sân">'+ET.tostring(data, encoding="unicode")+"</Worksheet></Workbook>"
+                cell = ET.SubElement(xml_row, tag("Cell"))
+                value_type = "Number" if isinstance(value, (int, float)) else "String"
+                ET.SubElement(cell, tag("Data"), {tag("Type"): value_type}).text = str(value)
+        xml = (
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<?mso-application progid="Excel.Sheet"?>'
+            + ET.tostring(workbook, encoding="unicode")
+        )
         return Response(
             xml,
             mimetype="application/vnd.ms-excel",
-            headers={"Content-Disposition": "attachment; filename=bao-cao-dat-san.xls"},
+            headers={
+                "Content-Disposition": "attachment; filename=bao-cao-dat-san.xls",
+                "Cache-Control": "no-store",
+            },
         )
 
     @app.route("/admin/services", methods=["GET", "POST"])

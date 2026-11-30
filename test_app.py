@@ -1,6 +1,7 @@
 import os
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 
 from werkzeug.security import check_password_hash, generate_password_hash
 
@@ -507,7 +508,20 @@ class BadmintonAccountReviewTests(unittest.TestCase):
         report = self.client.get("/admin/reports/export")
         self.assertEqual(report.status_code, 200)
         self.assertIn("bao-cao-dat-san.xls", report.headers["Content-Disposition"])
-        self.assertIn(today.encode(), report.data)
+        self.assertEqual(report.mimetype, "application/vnd.ms-excel")
+        namespace = "urn:schemas-microsoft-com:office:spreadsheet"
+        root = ET.fromstring(report.data)
+        worksheet = root.find(f"{{{namespace}}}Worksheet")
+        self.assertIsNotNone(worksheet)
+        rows = worksheet.find(f"{{{namespace}}}Table").findall(f"{{{namespace}}}Row")
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(len(rows[0].findall(f"{{{namespace}}}Cell")), 9)
+        exported_values = [
+            cell.find(f"{{{namespace}}}Data").text
+            for cell in rows[1].findall(f"{{{namespace}}}Cell")
+        ]
+        self.assertEqual(exported_values[1], today)
+        self.assertEqual(exported_values[8], "120000")
 
     def test_court_configuration_rejects_invalid_hours_and_prices(self):
         self.login("admin", "admin123")
