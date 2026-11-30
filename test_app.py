@@ -4,7 +4,7 @@ import unittest
 
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from app import create_app, get_db
+from app import create_app, get_db, seed_default_courts
 
 
 class BadmintonAccountReviewTests(unittest.TestCase):
@@ -530,6 +530,45 @@ class BadmintonAccountReviewTests(unittest.TestCase):
         with self.app.app_context():
             count = get_db().execute("SELECT COUNT(*) AS count FROM courts WHERE name = 'SÃ¢n sai'").fetchone()["count"]
         self.assertEqual(count, 0)
+
+
+    def test_default_court_list_seeds_ten_without_changing_existing_prices_or_hours(self):
+        with self.app.app_context():
+            db = get_db()
+            db.execute(
+                "UPDATE courts SET price_per_hour = 135000, weekday_price = 120000, "
+                "weekend_price = 150000, opening_time = '07:00', closing_time = '23:00', "
+                "slot_duration = 90 WHERE id = 1"
+            )
+            db.commit()
+            seed_default_courts(db)
+            seed_default_courts(db)
+            courts = db.execute(
+                "SELECT name, price_per_hour, weekday_price, weekend_price, opening_time, "
+                "closing_time, slot_duration, image_path FROM courts ORDER BY id"
+            ).fetchall()
+            self.assertEqual(len(courts), 10)
+            self.assertEqual([court["name"] for court in courts], [f"Sân {n}" for n in range(1, 11)])
+            self.assertEqual(
+                tuple(courts[0][key] for key in (
+                    "price_per_hour", "weekday_price", "weekend_price", "opening_time",
+                    "closing_time", "slot_duration",
+                )),
+                (135000, 120000, 150000, "07:00", "23:00", 90),
+            )
+            self.assertEqual(courts[0]["image_path"], "courts/court-01.png")
+            self.assertEqual(courts[-1]["image_path"], "courts/court-10.png")
+
+        response = self.client.get("/")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"court-01.png", response.data)
+        self.assertIn(b"court-10.png", response.data)
+        for court_number in range(1, 11):
+            image_response = self.client.get(
+                f"/static/courts/court-{court_number:02}.png"
+            )
+            self.assertEqual(image_response.status_code, 200)
+            image_response.close()
 
 
 if __name__ == "__main__":

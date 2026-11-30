@@ -22,7 +22,13 @@ CREATE TABLE IF NOT EXISTS courts (
     weekend_price INTEGER,
     opening_time TEXT NOT NULL DEFAULT '06:00',
     closing_time TEXT NOT NULL DEFAULT '22:00',
-    slot_duration INTEGER NOT NULL DEFAULT 60
+    slot_duration INTEGER NOT NULL DEFAULT 60,
+    image_path TEXT
+);
+
+CREATE TABLE IF NOT EXISTS app_settings (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS court_slots (

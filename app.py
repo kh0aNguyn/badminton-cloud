@@ -155,11 +155,13 @@ def create_app(test_config=None):
             WHERE COALESCE(c.is_active, 1) = 1
         """
         params = []
+        if not app.config.get("TESTING"):
+            seed_default_courts(get_db())
         if search:
             query += " AND (c.name LIKE ? COLLATE NOCASE OR c.location LIKE ? COLLATE NOCASE)"
             term = f"%{search}%"
             params.extend([term, term])
-        query += " GROUP BY c.id ORDER BY c.name COLLATE NOCASE, c.id"
+        query += " GROUP BY c.id ORDER BY CASE WHEN c.name GLOB 'Sân [0-9]*' THEN CAST(SUBSTR(c.name, 5) AS INTEGER) ELSE 999 END, c.name COLLATE NOCASE, c.id"
         courts = get_db().execute(
             query, params
         ).fetchall()
@@ -1070,6 +1072,7 @@ def init_db(app):
             "opening_time": "TEXT NOT NULL DEFAULT '06:00'",
             "closing_time": "TEXT NOT NULL DEFAULT '22:00'",
             "slot_duration": "INTEGER NOT NULL DEFAULT 60",
+            "image_path": "TEXT",
         }.items():
             if column not in court_columns:
                 db.execute(f"ALTER TABLE courts ADD COLUMN {column} {definition}")
@@ -1092,6 +1095,63 @@ def init_db(app):
             [(1, "Thuê vợt", 30000, "chiếc"), (2, "Nước suối", 10000, "chai")],
         )
         db.commit()
+
+
+def seed_default_courts(db):
+    """Add the requested sample courts once without changing existing prices or hours."""
+    if db.execute(
+        "SELECT 1 FROM app_settings WHERE key = 'seeded_courts_1_to_10'"
+    ).fetchone():
+        return
+
+    locations = [
+        "Đường Bắc Sơn, thành phố Thái Nguyên",
+        "Đường Lương Ngọc Quyến, thành phố Thái Nguyên",
+        "Đường Quang Trung, thành phố Thái Nguyên",
+        "Đường Hoàng Văn Thụ, thành phố Thái Nguyên",
+        "Khu vực Đồng Quang, thành phố Thái Nguyên",
+        "Đường Bắc Sơn, thành phố Thái Nguyên",
+        "Đường Lương Ngọc Quyến, thành phố Thái Nguyên",
+        "Đường Quang Trung, thành phố Thái Nguyên",
+        "Đường Hoàng Văn Thụ, thành phố Thái Nguyên",
+        "Khu vực Đồng Quang, thành phố Thái Nguyên",
+    ]
+    courts = db.execute("SELECT * FROM courts ORDER BY id LIMIT 10").fetchall()
+    defaults = {
+        "price_per_hour": 80000,
+        "weekday_price": None,
+        "weekend_price": None,
+        "opening_time": "06:00",
+        "closing_time": "22:00",
+        "slot_duration": 60,
+    }
+    if courts:
+        defaults.update({key: courts[0][key] for key in defaults if key in courts[0].keys()})
+
+    for index in range(10):
+        name = f"Sân {index + 1}"
+        location = locations[index]
+        image = f"courts/court-{index + 1:02}.png"
+        description = f"Sân cầu lông tại {location}."
+        if index < len(courts):
+            db.execute(
+                "UPDATE courts SET name = ?, location = ?, description = ?, image_path = ? WHERE id = ?",
+                (name, location, description, image, courts[index]["id"]),
+            )
+        else:
+            db.execute(
+                """INSERT INTO courts
+                   (name, location, price_per_hour, description, image_path,
+                    weekday_price, weekend_price, opening_time, closing_time, slot_duration)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (name, location, defaults["price_per_hour"], description, image,
+                 defaults["weekday_price"], defaults["weekend_price"],
+                 defaults["opening_time"], defaults["closing_time"], defaults["slot_duration"]),
+            )
+    db.execute(
+        "INSERT INTO app_settings (key, value) VALUES ('seeded_courts_1_to_10', '1')"
+    )
+    db.commit()
 
 
 app = create_app()
